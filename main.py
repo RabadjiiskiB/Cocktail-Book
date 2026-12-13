@@ -1,30 +1,40 @@
 import requests
 
-while True:
+def save_to_file(drink):
     try:
-        drink = input("Search a drink")
-        response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink}")
-        dict = response.json()
-        name = dict["drinks"][0]["strDrink"]
-        for i in range(len(dict["drinks"])):
-            print(f'{i+1}. {dict["drinks"][i]["strDrink"]}')
-        type = int(input("Choose a type"))
-        if type-1 < len(dict["drinks"]):
-            chosen_drink = dict["drinks"][type-1]["strDrink"]
-            print(chosen_drink)
-            break
-        else:
-            print("Invalid type")
-    except:
-        print("Couldn't find a drink")
+        with open("cocktails.txt", "a") as f:
+            f.write(f"{drink}\n")
+    except Exception as e:
+        print(e)
 
-try:
-    with open("cocktails.txt", "a") as f:
-        f.write(f"{chosen_drink}\n")
-except Exception:
-    print(Exception)
+def main():
+    while True:
+        command = input("What would you like to do \n1. Search and add a drink to collection \n2. See collection:\n")
+        if command.isdigit() and (1 <= int(command) <= 2):
+            if int(command) == 1:
+                try:
+                    drink = input("Search a drink")
+                    response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink}")
+                    data = response.json()
+                    name = data["drinks"][0]["strDrink"]
+                    for i, d in enumerate(data["drinks"]):
+                        print(f'{i+1}. {d["strDrink"]}')
+                    choice = int(input("Choose a choice"))
+                    if 1 <= choice-1 <= len(data["drinks"]):
+                        chosen_drink = data["drinks"][choice - 1]["strDrink"]
+                        print(f"{chosen_drink}: has been added to collection")
+                        save_to_file(chosen_drink)
+                        break
+                    else:
+                        print("Invalid choice")
+                except Exception:
+                    print("Couldn't find a drink")
+            else:
+                with open("cocktails.txt", "r") as f:
+                    text =f.read()
+                    print(text)
+                    something = input("Continue?")
+        else: print("Invalid command")
 
-# cocktail = dict["drinks"][0]
-# for i in range(1, 15):
-#     if cocktail[f"strIngredient{i}"] != None:
-#         print(f"{cocktail[f"strIngredient{i}"]} : {cocktail[f"strMeasure{i}"]}")
+if __name__ == "__main__":
+    main()
