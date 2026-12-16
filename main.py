@@ -1,5 +1,4 @@
 import requests
-import urllib3
 
 def save_to_file(drink):
     try:
@@ -43,12 +42,12 @@ def main():
                     #     print("Invalid choice")
             else:
                 try:
-                    with open("cocktails.tx", "r") as f:
+                    with open("cocktails.txt", "r") as f:
                         text = f.read()
                         print(text)
                         something = input("Continue? ")
                 except FileNotFoundError:
-                    print("No file found")
+                    print("Your collection is empty")
         else: print("Invalid command")
 
 if __name__ == "__main__":
