@@ -1,4 +1,5 @@
 import requests
+import urllib3
 
 def save_to_file(drink):
     try:
@@ -9,10 +10,10 @@ def save_to_file(drink):
 
 
 def search_drink(drink_choice):
-    response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink_choice}")
+    response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink_choice}", timeout=2)
     data = response.json()
+    if data["drinks"] is None: return []
     return [drink["strDrink"] for drink in data["drinks"]]
-
 
 def main():
     while True:
@@ -20,8 +21,18 @@ def main():
         if command.isdigit() and (1 <= int(command) <= 2):
             if int(command) == 1:
                 try:
-                    drink = input("Search a drink")
-                    print(search_drink(drink))
+                    drink = input("Search a drink: ")
+                    drinks = search_drink(drink)
+                    if not drinks:
+                        print("No drink found")
+                    else:
+                        print(drinks)
+                except requests.Timeout:
+                    print("Server request timed out. Try again later.")
+                except requests.exceptions.ConnectionError:
+                    print("Connection Error")
+
+
                     # choice = int(input("Choose a drink"))
                     # if 0 <= choice-1 <= len(data["drinks"]):
                     #     chosen_drink = data["drinks"][choice - 1]["strDrink"]
@@ -30,13 +41,14 @@ def main():
                     #     break
                     # else:
                     #     print("Invalid choice")
-                except Exception:
-                    print("Couldn't find a drink")
             else:
-                with open("cocktails.txt", "r") as f:
-                    text = f.read()
-                    print(text)
-                    something = input("Continue?")
+                try:
+                    with open("cocktails.tx", "r") as f:
+                        text = f.read()
+                        print(text)
+                        something = input("Continue? ")
+                except FileNotFoundError:
+                    print("No file found")
         else: print("Invalid command")
 
 if __name__ == "__main__":
