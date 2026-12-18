@@ -1,4 +1,6 @@
-from main import save_to_file, search_drink
+import pytest
+
+from main import save_to_file, search_drink, choose_a_drink
 from unittest.mock import patch, Mock
 
 
@@ -22,3 +24,15 @@ class TestFile:
             fake_resp.json.return_value = {"drinks": None}
             fake_get.return_value = fake_resp
             assert search_drink("asdwascasca") == []
+
+_DRINKS = ['Margarita', 'Blue Margarita', "Tommy's Margarita"]
+class TestChoose:
+    def test_choose_drink(self):
+        assert choose_a_drink(2,_DRINKS) == "Blue Margarita"
+
+    def test_choose_last_drink(self):
+        assert choose_a_drink(3,_DRINKS) == "Tommy's Margarita"
+
+    @pytest.mark.parametrize("choice", [0,4,-1])
+    def test_choose_invalid(self,choice):
+        assert choose_a_drink(choice, _DRINKS) is None

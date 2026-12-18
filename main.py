@@ -1,6 +1,7 @@
 import requests
+from requests.exceptions import ConnectionError, Timeout
 
-def save_to_file(drink):
+def save_to_file(drink: str):
     try:
         with open("cocktails.txt", "a") as f:
             f.write(f"{drink}\n")
@@ -8,11 +9,19 @@ def save_to_file(drink):
         print(e)
 
 
-def search_drink(drink_choice):
+def search_drink(drink_choice: str) -> list:
     response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink_choice}", timeout=2)
     data = response.json()
     if data["drinks"] is None: return []
     return [drink["strDrink"] for drink in data["drinks"]]
+
+def choose_a_drink(choice: int, drinks: list):
+    if 1 <= choice <= len(drinks):
+        chosen_drink = drinks[choice - 1]
+        return chosen_drink
+    else:
+        print("Invalid choice")
+    pass
 
 def main():
     while True:
@@ -25,21 +34,21 @@ def main():
                     if not drinks:
                         print("No drink found")
                     else:
-                        print(drinks)
-                except requests.Timeout:
+                        for i,d in enumerate(drinks):
+                            print(f"{i+1}. {d}")
+                        while True:
+                            try:
+                                choice = int(input("Choose a drink"))
+                                chosen_drink = choose_a_drink(choice,drinks)
+                                print(f"{chosen_drink}: has been added to collection")
+                                save_to_file(chosen_drink)
+
+                            except ValueError:
+                                print("Not a number")
+                except Timeout:
                     print("Server request timed out. Try again later.")
-                except requests.exceptions.ConnectionError:
+                except ConnectionError:
                     print("Connection Error")
-
-
-                    # choice = int(input("Choose a drink"))
-                    # if 0 <= choice-1 <= len(data["drinks"]):
-                    #     chosen_drink = data["drinks"][choice - 1]["strDrink"]
-                    #     print(f"{chosen_drink}: has been added to collection")
-                    #     save_to_file(chosen_drink)
-                    #     break
-                    # else:
-                    #     print("Invalid choice")
             else:
                 try:
                     with open("cocktails.txt", "r") as f:
