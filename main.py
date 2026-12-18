@@ -1,6 +1,7 @@
 import requests
+from requests.exceptions import ConnectionError, Timeout
 
-def save_to_file(drink):
+def save_to_file(drink: str):
     try:
         with open("cocktails.txt", "a") as f:
             f.write(f"{drink}\n")
@@ -8,11 +9,19 @@ def save_to_file(drink):
         print(e)
 
 
-def search_drink(drink_choice):
+def search_drink(drink_choice: str) -> list:
     response = requests.get(f"https://www.thecocktaildb.com/api/json/v1/1/search.php?s={drink_choice}", timeout=2)
     data = response.json()
     if data["drinks"] is None: return []
     return [drink["strDrink"] for drink in data["drinks"]]
+
+def choose_a_drink(choice: int, drinks: list):
+    if 1 <= choice <= len(drinks):
+        chosen_drink = drinks[choice - 1]
+        return chosen_drink
+    else:
+        print("Invalid choice")
+    pass
 
 def main():
     while True:
@@ -30,18 +39,15 @@ def main():
                         while True:
                             try:
                                 choice = int(input("Choose a drink"))
-                                if 1 <= choice <= len(drinks):
-                                    chosen_drink = drinks[choice - 1]
-                                    print(f"{chosen_drink}: has been added to collection")
-                                    save_to_file(chosen_drink)
-                                    break
-                                else:
-                                    print("Invalid choice")
+                                chosen_drink = choose_a_drink(choice,drinks)
+                                print(f"{chosen_drink}: has been added to collection")
+                                save_to_file(chosen_drink)
+
                             except ValueError:
                                 print("Not a number")
-                except requests.Timeout:
+                except Timeout:
                     print("Server request timed out. Try again later.")
-                except requests.exceptions.ConnectionError:
+                except ConnectionError:
                     print("Connection Error")
             else:
                 try:
