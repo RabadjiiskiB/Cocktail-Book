@@ -15,7 +15,6 @@ def search_drink(drink_choice):
     return [drink["strDrink"] for drink in data["drinks"]]
 
 def main():
-    global drinks
     while True:
         command = input("What would you like to do \n1. Search and add a drink to collection \n2. See collection:\n")
         if command.isdigit() and (1 <= int(command) <= 2):
@@ -26,21 +25,24 @@ def main():
                     if not drinks:
                         print("No drink found")
                     else:
-                        print(drinks)
                         for i,d in enumerate(drinks):
                             print(f"{i+1}. {d}")
+                        while True:
+                            try:
+                                choice = int(input("Choose a drink"))
+                                if 1 <= choice <= len(drinks):
+                                    chosen_drink = drinks[choice - 1]
+                                    print(f"{chosen_drink}: has been added to collection")
+                                    save_to_file(chosen_drink)
+                                    break
+                                else:
+                                    print("Invalid choice")
+                            except ValueError:
+                                print("Not a number")
                 except requests.Timeout:
                     print("Server request timed out. Try again later.")
                 except requests.exceptions.ConnectionError:
                     print("Connection Error")
-                while True:
-                    choice = int(input("Choose a drink"))
-                    if 1 <= choice <= len(drinks):
-                        chosen_drink = drinks[choice]
-                        print(f"{chosen_drink}: has been added to collection")
-                        save_to_file(chosen_drink)
-                    else:
-                        print("Invalid choice")
             else:
                 try:
                     with open("cocktails.txt", "r") as f:
